@@ -245,3 +245,8 @@
 .code-editor-wrap::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 8px; }
 .code-editor-wrap::-webkit-scrollbar-track { background: transparent; }
 
+.badge-picker-scroll { scrollbar-width: thin; scrollbar-color: #3a3a3a transparent; }
+.badge-picker-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+.badge-picker-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 6px; }
+.badge-picker-scroll::-webkit-scrollbar-track { background: transparent; }
+
