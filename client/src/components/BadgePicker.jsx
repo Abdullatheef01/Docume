@@ -18,6 +18,26 @@ export default function BadgePicker({ onInsert, onClose }) {
   const [perline, setPerline] = useState(10)
   const [style, setStyle] = useState('for-the-badge')
   const [picked, setPicked] = useState([]) // ids (icons) or names (badges), in click order
+  const [loadedBadges, setLoadedBadges] = useState(() => new Set())
+  const [failedBadges, setFailedBadges] = useState(() => new Set())
+
+  const markLoaded = (url) => {
+    setLoadedBadges((prev) => {
+      if (prev.has(url)) return prev
+      const next = new Set(prev)
+      next.add(url)
+      return next
+    })
+  }
+
+  const markFailed = (url) => {
+    setFailedBadges((prev) => {
+      if (prev.has(url)) return prev
+      const next = new Set(prev)
+      next.add(url)
+      return next
+    })
+  }
 
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose()
@@ -29,6 +49,10 @@ export default function BadgePicker({ onInsert, onClose }) {
   const cats = isIcons ? ICON_CATEGORIES : BADGE_CATEGORIES
 
   const switchTab = (t) => {
+    if (t !== tab) {
+      setLoadedBadges(new Set())
+      setFailedBadges(new Set())
+    }
     setTab(t)
     setCat('All')
     setQuery('')
@@ -102,7 +126,7 @@ export default function BadgePicker({ onInsert, onClose }) {
           />
         </div>
 
-        <div className="scrollbar-hide flex gap-1.5 overflow-x-auto">
+        <div className="badge-picker-scroll flex gap-1.5 overflow-x-auto pb-1">
           {cats.map((c) => (
             <button key={c} className={chip(cat === c)} onClick={() => setCat(c)}>
               {c}
@@ -145,7 +169,7 @@ export default function BadgePicker({ onInsert, onClose }) {
         </div>
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5">
+      <div className="badge-picker-scroll min-h-0 flex-1 overflow-y-auto px-2.5 pb-2.5">
         {items.length === 0 ? (
           <p className="py-6 text-center text-xs text-muted">Nothing found.</p>
         ) : isIcons ? (
@@ -172,16 +196,52 @@ export default function BadgePicker({ onInsert, onClose }) {
           <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
             {items.map((b) => {
               const on = picked.includes(keyOf(b))
+              const url = previewUrl(b.md(style))
+              const isLoaded = Boolean(url) && loadedBadges.has(url)
+              const isFailed = !url || failedBadges.has(url)
               return (
                 <button
                   key={keyOf(b)}
-                  className={`flex min-h-11 items-center justify-center overflow-hidden rounded-lg border p-1.5 ${
+                  className={`relative flex min-h-11 items-center justify-center overflow-hidden rounded-lg border p-1.5 ${
                     on ? 'border-accent bg-accent/10' : 'border-line hover:bg-white/5'
                   }`}
                   onClick={() => toggle(b)}
                   title={b.name}
                 >
-                  <img src={previewUrl(b.md(style))} alt={b.name} loading="lazy" className="max-h-7 max-w-full" />
+                  {isFailed ? (
+                    <span className="truncate px-1 text-xs text-muted">{b.name}</span>
+                  ) : (
+                    <>
+                      {!isLoaded && (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-7 w-full animate-pulse items-center justify-center rounded bg-white/5 px-2"
+                        >
+                          <span className="truncate text-[10px] text-muted/70">{b.name}</span>
+                        </span>
+                      )}
+                      <img
+                        key={url}
+                        ref={
+                          isLoaded
+                            ? undefined
+                            : (el) => {
+                                if (el && el.complete && el.naturalWidth > 0) markLoaded(url)
+                              }
+                        }
+                        src={url}
+                        alt={b.name}
+                        loading="lazy"
+                        onLoad={() => markLoaded(url)}
+                        onError={() => markFailed(url)}
+                        className={
+                          isLoaded
+                            ? 'max-h-7 max-w-full'
+                            : 'pointer-events-none absolute h-7 w-full opacity-0'
+                        }
+                      />
+                    </>
+                  )}
                 </button>
               )
             })}
