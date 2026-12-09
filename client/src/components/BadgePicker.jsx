@@ -176,6 +176,9 @@ export default function BadgePicker({ onInsert, onClose }) {
           <div className="grid grid-cols-4 gap-1.5 sm:grid-cols-6">
             {items.map((i) => {
               const on = picked.includes(i.id)
+              const url = iconUrl(i.id)
+              const isLoaded = loadedBadges.has(url)
+              const isFailed = failedBadges.has(url)
               return (
                 <button
                   key={i.id}
@@ -185,7 +188,28 @@ export default function BadgePicker({ onInsert, onClose }) {
                   onClick={() => toggle(i)}
                   title={i.name}
                 >
-                  <img src={iconUrl(i.id)} alt="" loading="lazy" width="36" height="36" className="size-9" />
+                  <span className="relative flex size-9 items-center justify-center">
+                    {!isLoaded && <span aria-hidden="true" className="badge-shimmer absolute inset-0 rounded" />}
+                    {!isFailed && (
+                      <img
+                        ref={
+                          isLoaded
+                            ? undefined
+                            : (el) => {
+                                if (el && el.complete && el.naturalWidth > 0) markLoaded(url)
+                              }
+                        }
+                        src={url}
+                        alt=""
+                        loading="lazy"
+                        width="36"
+                        height="36"
+                        onLoad={() => markLoaded(url)}
+                        onError={() => markFailed(url)}
+                        className={isLoaded ? 'size-9' : 'pointer-events-none absolute size-9 opacity-0'}
+                      />
+                    )}
+                  </span>
                   <span className="w-full truncate text-center text-[10px] text-muted">{i.name}</span>
                   {on && <Check size={12} className="absolute right-1 top-1 text-accent" />}
                 </button>
@@ -209,16 +233,11 @@ export default function BadgePicker({ onInsert, onClose }) {
                   title={b.name}
                 >
                   {isFailed ? (
-                    <span className="truncate px-1 text-xs text-muted">{b.name}</span>
+                    <span aria-hidden="true" className="badge-shimmer flex h-7 w-full rounded opacity-60" />
                   ) : (
                     <>
                       {!isLoaded && (
-                        <span
-                          aria-hidden="true"
-                          className="flex h-7 w-full animate-pulse items-center justify-center rounded bg-white/5 px-2"
-                        >
-                          <span className="truncate text-[10px] text-muted/70">{b.name}</span>
-                        </span>
+                        <span aria-hidden="true" className="badge-shimmer flex h-7 w-full rounded" />
                       )}
                       <img
                         key={url}
