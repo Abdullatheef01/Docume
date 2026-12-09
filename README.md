@@ -234,6 +234,12 @@ Set the OAuth callback URLs to `https://<your-domain>/api/auth/google/callback` 
 - [ ] Account export and delete
 - [ ] Error monitoring and CI
 
+## Contributing
+
+Contributions are welcome! Please read the [Contributing Guide](CONTRIBUTING.md) before opening a pull request.
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed in each version.
+
 ## License
 
 Licensed under the [GNU AGPL v3.0](LICENSE).
