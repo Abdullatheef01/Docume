@@ -250,3 +250,20 @@
 .badge-picker-scroll::-webkit-scrollbar-thumb { background: #3a3a3a; border-radius: 6px; }
 .badge-picker-scroll::-webkit-scrollbar-track { background: transparent; }
 
+/* Loading shimmer for the icon/badge pickers, in the app's theme colors
+   (panel #121821 swept by accent #58a6ff). No text inside the shimmer. */
+.badge-shimmer {
+  background: linear-gradient(
+    100deg,
+    var(--color-panel2) 30%,
+    rgba(88, 166, 255, 0.18) 50%,
+    var(--color-panel2) 70%
+  );
+  background-size: 200% 100%;
+  animation: badge-shimmer 1.6s linear infinite;
+}
+@keyframes badge-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
